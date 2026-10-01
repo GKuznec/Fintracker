@@ -11,7 +11,7 @@ def first_page(request):
         print(request.POST.get('incomes'))
 
 
-    return render(request, "index.html")
+    return render(request, "login.html")
 
 def all_users(request):
     context = {

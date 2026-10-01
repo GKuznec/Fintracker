@@ -1,0 +1,23 @@
+
+body{
+     background-color: black;
+     margin:0;
+     display: flex;
+     justify-content: center;
+     min-height: 100dvh;
+     align-items: center;
+     color:white;
+}
+.logpage {
+
+    display: flex;
+    flex-direction: column ;
+    border: 0px solid whitesmoke;
+    max-width: 500px;
+    justify-content: center;
+    align-items: center;
+
+}
+button{
+    margin:15px;
+}
