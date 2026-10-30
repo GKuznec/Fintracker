@@ -10,6 +10,17 @@
     </style>
 </head>
 <body>
+<ul>
+    <li><a class="nav" href="{% url 'app1:signin' %}">Sigh in</a></li><br><br>
+    <li><a class="nav" href="{% url 'app1:signup' %}">Sign up</a></li><br>
+</ul>
+
+
+
+
+
+
+
 <form method="POST" action="">
 
     {% csrf_token %}
@@ -103,6 +114,9 @@
         <td>250</td>
     </tr>
 </table>
+
+
+
 
 <p>To understand the example better, we have added borders to the table.</p>
 

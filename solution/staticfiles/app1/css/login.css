@@ -4,3 +4,8 @@
     color: white ;
 
 }
+.line-reg{
+    display:flex;
+    flex-direction: row;
+
+}

@@ -1,0 +1,40 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8"/>
+    <title>Tracker</title>
+    <link rel="stylesheet" href="{% static 'app1/css/login.css' %}">
+
+</head>
+<body>
+
+<div class="logpage" >
+    <p>Tracker</p>
+   <div class = "line-reg">
+
+    <p>Sign in</p>
+   <p> <a  href="{% url 'app1:signup' %}">  Sigh up</a>  </p>
+    </div>
+
+    <form method="POST" action="">
+
+        {% csrf_token %}
+
+        <p>Email</p>
+        <input type="email" size="40" name="email" placeholder="example@gmail.com">
+
+        <p>Password</p>
+        <input type="password" size="40" name="password" placeholder="Password (at least 8 symbols)">
+
+        <div class="logpage">
+            <button type="submit">Sign in</button>
+        </div>
+
+
+    </form>
+
+</div>
+
+</body>

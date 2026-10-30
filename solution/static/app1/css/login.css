@@ -21,3 +21,13 @@ body{
 button{
     margin:15px;
 }
+
+.line-reg{
+    display: flex;
+    flex-direction: row;
+        justify-content: space-between;
+
+}
+a{
+    margin:15px 15px 15px 15px ;
+}
