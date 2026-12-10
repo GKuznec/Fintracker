@@ -21,15 +21,19 @@
     <form method="POST" action="">
 
         {% csrf_token %}
+{% csrf_token %}
 
-        <p>Email</p>
-        <input type="email" size="40" name="email" placeholder="example@gmail.com">
+    <p>Email</p>
+    {{ form.email }}
+    {{ form.email.errors }}
 
-        <p>Password</p>
-        <input type="password" size="40" name="password" placeholder="Password (at least 8 symbols)">
+    <p>Password</p>
+    {{ form.password1 }}
+    {{ form.password1.errors }}
 
-        <p>Repeat password</p>
-        <input type="password" size="40" name="rep_password" placeholder="Repeat password"><br>
+    <p>Repeat password</p>
+    {{ form.password2 }}
+    {{ form.password2.errors }}
 
         <div class="logpage">
             <button type="submit">Create account</button>

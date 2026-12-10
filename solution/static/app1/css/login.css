@@ -57,3 +57,10 @@ form button {
     cursor: pointer;
 }
 
+.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0;
+    color: #ff6b6b;
+    font-size: 14px;
+}

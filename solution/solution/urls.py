@@ -16,11 +16,11 @@ Including another URLconf
 """
 import django.urls
 from django.contrib import admin
-from django.urls import path,include
-
-
+from django.urls import path, include
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('app1/', include("app1.urls"))
+    path('app1/', include("app1.urls")),
+    path('', RedirectView.as_view(pattern_name='app1:index')),
 ]

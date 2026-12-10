@@ -22,11 +22,15 @@
 
         {% csrf_token %}
 
-        <p>Email</p>
-        <input type="email" size="40" name="email" placeholder="example@gmail.com">
+    <p>Email</p>
+    {{ form.username }}
+    {{ form.username.errors }}
 
-        <p>Password</p>
-        <input type="password" size="40" name="password" placeholder="Password (at least 8 symbols)">
+    <p>Password</p>
+    {{ form.password }}
+    {{ form.password.errors }}
+
+    {{ form.non_field_errors }}
 
         <div class="logpage">
             <button type="submit">Sign in</button>
