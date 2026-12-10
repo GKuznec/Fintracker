@@ -3,6 +3,8 @@ from django.urls import reverse
 from django.shortcuts import render
 import random
 import json
+from django.contrib.auth import authenticate, login
+
 from .models import USER, TRANSACTION
 def first_page(request):
     if request.method == 'POST':
@@ -12,6 +14,20 @@ def first_page(request):
 
 
     return render(request, "index.html")
+
+
+
+def my_view(request):
+    email = request.POST["email"]
+    password = request.POST["password"]
+    user = authenticate(request, email=email, password=password)
+    if user is not None:
+        login(request, user)
+        # Redirect to a success page.
+        ...
+    else:
+        # Return an 'invalid login' error message.
+        ...
 
 def sign_in(request):
     return render(request, "signin.html")

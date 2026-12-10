@@ -10,10 +10,14 @@
 </head>
 <body>
 
-<div class="logpage" >
+<div class="logpage">
     <p>Tracker</p>
-    <p>Registration</p>
+    <div class="line-reg">
 
+        <p>Registration</p>
+
+        <p><a href="{% url 'app1:signin' %}"> Sigh in</a></p>
+    </div>
     <form method="POST" action="">
 
         {% csrf_token %}

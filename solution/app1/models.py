@@ -13,8 +13,8 @@ class TRANSACTION(models.Model):
     title = models.CharField(max_length=200)
     transaction = models.IntegerField()
     user = models.ForeignKey(USER, on_delete=models.CASCADE,related_name='transactions')
-    time_create = models.DateTimeField(auto_now_add=True)
-    time_update = models.DateTimeField(auto_now=True)
+    time_create = models.DateTimeField(auto_now_add=True,null=True,blank=True)
+    time_update = models.DateTimeField(auto_now=True,null=True,blank=True)
 
 
 
