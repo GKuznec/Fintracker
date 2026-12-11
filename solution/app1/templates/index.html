@@ -1,121 +1,126 @@
-<!doctype html>
-<html lang="en-US">
-<head>
-    <meta charset="utf-8"/>
-    <title>Tracker</title>
-    <style>
-        table, th, td {
-            border: 1px solid black;
-        }
-    </style>
-</head>
-<body>
-<ul>
-    <li><a class="nav" href="{% url 'app1:signin' %}">Sign in</a></li><br><br>
-    <li><a class="nav" href="{% url 'app1:signup' %}">Sign up</a></li><br>
-</ul>
+{% extends "base.html" %}
 
-<form method="POST" action="">
+{% block title %}Dashboard · Finance tracker{% endblock %}
 
-    {% csrf_token %}
+{% block content %}
 
-    <p>Balance</p>
-    <input type="text" size="40" name="balance">
+<section class="cards">
+    <div class="card">
+        <div class="stat-label">Balance</div>
+        <div class="stat-value">2 340.00 zł</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Income</div>
+        <div class="stat-value income">+ 3 500.00 zł</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Expenses</div>
+        <div class="stat-value expense">- 1 160.00 zł</div>
+    </div>
+</section>
 
-    <p>Expenses</p>
-    <input type="number" size="40" name="expenses">
+<section class="grid-2">
 
-    <p>Incomes</p>
-    <input type="number" size="40" name="incomes"><br>
+    <div class="card">
+        <div class="tabs">
+            <a class="tab" href="?period=30d">30 days</a>
+            <a class="tab active" href="?period=12m">12 months</a>
+        </div>
+        <svg class="chart" viewBox="0 0 400 180">
+            <line x1="30" y1="10" x2="30" y2="160" stroke="#26262f" stroke-width="1"/>
+            <line x1="30" y1="160" x2="390" y2="160" stroke="#26262f" stroke-width="1"/>
+            <polyline fill="none" stroke="#0070f3" stroke-width="3"
+                      points="30,130 100,100 170,50 240,90 310,30 380,60"/>
+            <circle cx="30" cy="130" r="4" fill="#0070f3"/>
+            <circle cx="100" cy="100" r="4" fill="#0070f3"/>
+            <circle cx="170" cy="50" r="4" fill="#0070f3"/>
+            <circle cx="240" cy="90" r="4" fill="#0070f3"/>
+            <circle cx="310" cy="30" r="4" fill="#0070f3"/>
+            <circle cx="380" cy="60" r="4" fill="#0070f3"/>
+        </svg>
+    </div>
 
+    <div class="card">
+        <h2>Add transaction</h2>
+        <form method="POST" action="">
+            {% csrf_token %}
 
-    <button type="submit">Send</button>
+            <label class="field">Type
+                <select name="kind">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+            </label>
 
-</form>
+            <label class="field">Title
+                <input type="text" name="title" placeholder="e.g. Groceries">
+            </label>
 
+            <div class="row">
+                <label class="field">Amount
+                    <input type="number" name="amount" step="0.01" placeholder="0.00">
+                </label>
+                <label class="field">Currency
+                    <select name="currency">
+                        <option value="PLN">zł</option>
+                        <option value="USD">usd</option>
+                        <option value="UAH">uah</option>
+                        <option value="EUR">eu</option>
+                    </select>
+                </label>
+            </div>
 
-<label for="currency">Choose a currency:</label>
+            <label class="field">Category
+                <select name="category">
+                    <option>Entertainment</option>
+                    <option>Travel</option>
+                    <option>Products</option>
+                    <option>Housing costs</option>
+                    <option>Electronics</option>
+                    <option>Subscribes</option>
+                </select>
+            </label>
 
-<select name="currency" id="currency">
-    <option value="zł">zł</option>
-    <option value="usd">usd</option>
-    <option value="uah">uah</option>
-    <option value="eu">eu</option>
-</select>
-<br/>
-<label for="categories">Choose a category:</label>
+            <label class="field">Date
+                <input type="date" name="date">
+            </label>
 
-<select name="category" id="categories">
-    <option value="Entertainment">Entertainment</option>
-    <option value="Travel">Travel</option>
-    <option value="Products">Products</option>
-    <option value="Housing costs">Housing costs</option>
-    <option value="Electronics">Electronics</option>
-    <option value="Subscribes">Subscribes</option>
-</select>
-<ul class="tab-control nav" data-target="#tabs-news-feed-1139" role="tablist">
-    <li role="presentation" class="active" id="1139-12-misyatsiv">
-        <button id="tab-1139-0" role="tab" aria-selected="true" aria-controls="tabs-news-feed-1139-0">
-            12 місяців
-        </button>
-    </li>
-    <li role="presentation" id="1139-30-dniv">
-        <button id="tab-1139-1" role="tab" aria-selected="false" aria-controls="tabs-news-feed-1139-1">
-            30 днів
-        </button>
-    </li>
-</ul>
-<form method="POST" action="">
-        {% csrf_token %}
+            <button class="btn btn-block" type="submit">Add</button>
+        </form>
+    </div>
 
-    <input type="date" name="date">
+</section>
 
-    <input type="submit" value="date" >
-</form>
+<section class="card">
+    <h2>Recent transactions</h2>
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th class="amount">Amount</th>
+            </tr>
+            <tr>
+                <td>10.12.2026</td>
+                <td>Groceries</td>
+                <td>Products</td>
+                <td class="amount expense">- 100.00 zł</td>
+            </tr>
+            <tr>
+                <td>09.12.2026</td>
+                <td>Salary</td>
+                <td>Income</td>
+                <td class="amount income">+ 3 500.00 zł</td>
+            </tr>
+            <tr>
+                <td>07.12.2026</td>
+                <td>Netflix</td>
+                <td>Subscribes</td>
+                <td class="amount expense">- 10.00 zł</td>
+            </tr>
+        </table>
+    </div>
+</section>
 
-<svg width="400" height="200" style="border:1px solid #ccc;">
-    <!-- Сітка або осі -->
-    <line x1="50" y1="20" x2="50" y2="180" stroke="black" stroke-width="2"/>
-    <line x1="50" y1="180" x2="380" y2="180" stroke="black" stroke-width="2"/>
-    <polyline fill="none" stroke="#007bff" stroke-width="3"
-              points="50,150 120,120 190,60 260,110 330,30"/>
-
-    <!-- Точки на графіку -->
-    <circle cx="50" cy="150" r="4" fill="red"/>
-    <circle cx="120" cy="120" r="4" fill="red"/>
-    <circle cx="190" cy="60" r="4" fill="red"/>
-    <circle cx="260" cy="110" r="4" fill="red"/>
-    <circle cx="330" cy="30" r="4" fill="red"/>
-</svg>
-
-
-<h2>Expenses and incomes</h2>
-
-<table style="width:100%">
-    <tr>
-        <th>Date</th>
-        <th>Expenses</th>
-        <th>Incomes</th>
-    </tr>
-    <tr>
-        <td>Today</td>
-        <td> 10</td>
-        <td>100</td>
-    </tr>
-    <tr>
-        <td>10.09.2026</td>
-        <td>100</td>
-        <td>250</td>
-    </tr>
-</table>
-
-
-
-
-<p>To understand the example better, we have added borders to the table.</p>
-
-
-</body>
-</html>
-
-
+{% endblock %}

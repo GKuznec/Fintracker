@@ -38,15 +38,6 @@ def sign_up(request):
         return redirect("app1:index")
     return render(request, "signup.html", {"form": form})
 
-
-
-def sign_in(request):
-    return render(request, "signin.html")
-
-def sign_up(request):
-    return render(request, "signup.html")
-
-
 def all_users(request):
     context = {
         "users": USER.objects.all(),

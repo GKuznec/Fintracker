@@ -3,22 +3,27 @@
 }
 
 body{
-     background-color: black;
-     margin:0;
-     display: flex;
-     justify-content: center;
-     min-height: 100dvh;
-     align-items: center;
-     color:white;
+   background-color: black;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    min-height: 100dvh;
+    align-items: center;
+    color: white;
 }
 .logpage {
     display: flex;
     flex-direction: column ;
     border: 0px solid whitesmoke;
-    max-width: 500px;
+    width: 100% ;
+    max-width: 300px;
     justify-content: center;
     align-items: center;
 
+}
+form {
+    width: 100%;
 }
 button{
     margin:15px;
@@ -26,10 +31,10 @@ button{
 }
 
 .line-reg{
-    display: flex;
+      display: flex;
     flex-direction: row;
-        justify-content: space-between;
-
+    justify-content: space-between;
+    width: 100%;
 }
 a{
     margin:15px 15px 15px 15px ;
