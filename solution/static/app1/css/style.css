@@ -101,3 +101,13 @@ tr:last-child td { border-bottom: none; }
     .container { padding: 16px; }
     .topbar { padding: 12px 16px; }
 }
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    background: var(--card);
+}
+.alert-success { border-color: var(--income); color: var(--income); }
+.alert-error { border-color: var(--expense); color: var(--expense); }
+.errorlist { list-style: none; margin: 0; padding: 0; color: var(--expense); font-size: 13px; }

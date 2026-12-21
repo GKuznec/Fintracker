@@ -7,15 +7,15 @@
 <section class="cards">
     <div class="card">
         <div class="stat-label">Balance</div>
-        <div class="stat-value">2 340.00 zł</div>
+        <div class="stat-value">{{ balance|floatformat:2 }} zł</div>
     </div>
     <div class="card">
         <div class="stat-label">Income</div>
-        <div class="stat-value income">+ 3 500.00 zł</div>
+        <div class="stat-value income">+ {{ income|floatformat:2 }} zł</div>
     </div>
     <div class="card">
         <div class="stat-label">Expenses</div>
-        <div class="stat-value expense">- 1 160.00 zł</div>
+        <div class="stat-value expense">- {{ expense|floatformat:2 }} zł</div>
     </div>
 </section>
 
@@ -42,47 +42,33 @@
 
     <div class="card">
         <h2>Add transaction</h2>
-        <form method="POST" action="">
+        <form method="POST" action="{% url 'app1:index' %}" novalidate>
             {% csrf_token %}
+            {{ form.non_field_errors }}
 
             <label class="field">Type
-                <select name="kind">
-                    <option value="expense">Expense</option>
-                    <option value="income">Income</option>
-                </select>
+                {{ form.kind }}
+                {{ form.kind.errors }}
             </label>
 
             <label class="field">Title
-                <input type="text" name="title" placeholder="e.g. Groceries">
+                {{ form.title }}
+                {{ form.title.errors }}
             </label>
 
-            <div class="row">
-                <label class="field">Amount
-                    <input type="number" name="amount" step="0.01" placeholder="0.00">
-                </label>
-                <label class="field">Currency
-                    <select name="currency">
-                        <option value="PLN">zł</option>
-                        <option value="USD">usd</option>
-                        <option value="UAH">uah</option>
-                        <option value="EUR">eu</option>
-                    </select>
-                </label>
-            </div>
+            <label class="field">Amount, zł
+                {{ form.amount }}
+                {{ form.amount.errors }}
+            </label>
 
             <label class="field">Category
-                <select name="category">
-                    <option>Entertainment</option>
-                    <option>Travel</option>
-                    <option>Products</option>
-                    <option>Housing costs</option>
-                    <option>Electronics</option>
-                    <option>Subscribes</option>
-                </select>
+                {{ form.category }}
+                {{ form.category.errors }}
             </label>
 
             <label class="field">Date
-                <input type="date" name="date">
+                {{ form.date }}
+                {{ form.date.errors }}
             </label>
 
             <button class="btn btn-block" type="submit">Add</button>
@@ -93,6 +79,7 @@
 
 <section class="card">
     <h2>Recent transactions</h2>
+    {% if recent %}
     <div class="table-wrap">
         <table>
             <tr>
@@ -101,26 +88,23 @@
                 <th>Category</th>
                 <th class="amount">Amount</th>
             </tr>
+            {% for t in recent %}
             <tr>
-                <td>10.12.2026</td>
-                <td>Groceries</td>
-                <td>Products</td>
-                <td class="amount expense">- 100.00 zł</td>
+                <td>{{ t.date|date:"d.m.Y" }}</td>
+                <td>{{ t.title }}</td>
+                <td>{{ t.get_category_display }}</td>
+                {% if t.is_income %}
+                <td class="amount income">+ {{ t.amount|floatformat:2 }} zł</td>
+                {% else %}
+                <td class="amount expense">- {{ t.amount|floatformat:2 }} zł</td>
+                {% endif %}
             </tr>
-            <tr>
-                <td>09.12.2026</td>
-                <td>Salary</td>
-                <td>Income</td>
-                <td class="amount income">+ 3 500.00 zł</td>
-            </tr>
-            <tr>
-                <td>07.12.2026</td>
-                <td>Netflix</td>
-                <td>Subscribes</td>
-                <td class="amount expense">- 10.00 zł</td>
-            </tr>
+            {% endfor %}
         </table>
     </div>
+    {% else %}
+    <p class="muted">No transactions yet. Add your first one using the form above.</p>
+    {% endif %}
 </section>
 
 {% endblock %}
