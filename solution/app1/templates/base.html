@@ -11,8 +11,8 @@
 
 <header class="topbar">
     <a class="logo" href="{% url 'app1:index' %}">Finance tracker</a>
-    <div class="topbar-right">
-        <span class="muted">{{ user.username }}</span>
+<div class="topbar-right">
+        <a class="muted" href="{% url 'app1:profile' %}">{{ user.email }}</a>
         <form method="POST" action="{% url 'app1:logout' %}">
             {% csrf_token %}
             <button class="btn btn-ghost" type="submit">Log out</button>

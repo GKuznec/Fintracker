@@ -1,22 +1,14 @@
-from django.http import HttpResponse
-from django.urls import reverse
-from django.shortcuts import render, redirect
-import random
-import json
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .models import USER, TRANSACTION
-from .forms import SignUpForm, SignInForm
+from django.shortcuts import redirect, render
+
+from .forms import SignInForm, SignUpForm
+
 
 @login_required
 def first_page(request):
-    if request.method == 'POST':
-        print(request.POST.get('balance'))
-        print(request.POST.get('expenses'))
-        print(request.POST.get('incomes'))
-
-
     return render(request, "index.html")
+
 
 def sign_in(request):
     if request.user.is_authenticated:
@@ -38,12 +30,7 @@ def sign_up(request):
         return redirect("app1:index")
     return render(request, "signup.html", {"form": form})
 
-def all_users(request):
-    context = {
-        "users": USER.objects.all(),
-        "transactions": TRANSACTION.objects.all(),
-    }
 
-    return render(request, "allusers.html",context=context)
-
-
+@login_required
+def profile(request):
+    return render(request, "profile.html")

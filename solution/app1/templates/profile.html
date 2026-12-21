@@ -1,10 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Profile · Finance tracker{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Profile</h2>
+    <p>Email: {{ user.email }}</p>
+    <p>Joined: {{ user.date_joined|date:"d.m.Y" }}</p>
+    <p>Transactions: {{ user.transactions.count }}</p>
+</section>
+{% endblock %}

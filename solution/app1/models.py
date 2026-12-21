@@ -1,24 +1,52 @@
 from django.db import models
+from django.conf import settings
+from django.core.validators import MinValueValidator
+from decimal import Decimal
+from django.utils import timezone
 
 
-class USER(models.Model):
-    login = models.CharField(max_length=25)
-    name = models.CharField(max_length=25)
-    age = models.IntegerField()
-    def __str__(self):
-        return f"login ={self.login}; name ={self.name}; age= {self.age}"
+class Transaction(models.Model):
+    class Kind(models.TextChoices):
+        INCOME = "income", "Income"
+        EXPENSE = "expense", "Expense"
 
+    class Category(models.TextChoices):
+        SALARY = "salary", "Salary"
+        PRODUCTS = "products", "Products"
+        HOUSING = "housing", "Housing costs"
+        TRAVEL = "travel", "Travel"
+        ENTERTAINMENT = "entertainment", "Entertainment"
+        ELECTRONICS = "electronics", "Electronics"
+        SUBSCRIPTIONS = "subscriptions", "Subscriptions"
+        OTHER = "other", "Other"
 
-class TRANSACTION(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="transactions",
+    )
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.EXPENSE)
     title = models.CharField(max_length=200)
-    transaction = models.IntegerField()
-    user = models.ForeignKey(USER, on_delete=models.CASCADE,related_name='transactions')
-    time_create = models.DateTimeField(auto_now_add=True,null=True,blank=True)
-    time_update = models.DateTimeField(auto_now=True,null=True,blank=True)
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.OTHER)
+    date = models.DateField(default=timezone.localdate)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
-
+    class Meta:
+        ordering = ["-date", "-created_at"]
 
     def __str__(self):
-        return f"title = {self.title}; transation={self.transaction}; user={self.user}"
+        return f"{self.date} {self.title} {self.signed_amount}"
 
+    @property
+    def is_income(self):
+        return self.kind == self.Kind.INCOME
 
+    @property
+    def signed_amount(self):
+        return self.amount if self.is_income else -self.amount
