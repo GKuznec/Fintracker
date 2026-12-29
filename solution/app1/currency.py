@@ -1,3 +1,4 @@
+"""Exchange rates from the National Bank of Poland (NBP) and currency conversion."""
 import json
 import ssl
 from bisect import bisect_right
