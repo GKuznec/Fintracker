@@ -12,7 +12,7 @@
 <header class="topbar">
     <a class="logo" href="{% url 'app1:index' %}">Finance tracker</a>
 <div class="topbar-right">
-        <a class="muted" href="{% url 'app1:profile' %}">{{ user.email }}</a>
+        <a class="muted" href="{% url 'app1:profile' %}">{{ profile.display_name }}</a>
         <form method="POST" action="{% url 'app1:logout' %}">
             {% csrf_token %}
             <button class="btn btn-ghost" type="submit">Log out</button>
@@ -21,11 +21,21 @@
 </header>
 
 <main class="container">
+    {% block back %}<a class="back-link" href="{% url 'app1:index' %}">← Back to dashboard</a>{% endblock %}
     {% for message in messages %}
     <div class="alert alert-{{ message.tags }}">{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
 </main>
+<script>
+    // Some browsers restore a page from memory on Back even with no-cache headers.
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            window.location.replace(window.location.href);
+        }
+    });
+</script>
+{% block scripts %}{% endblock %}
 
 </body>
 </html>

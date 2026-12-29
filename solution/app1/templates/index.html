@@ -1,42 +1,67 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block title %}Dashboard · Finance tracker{% endblock %}
+
+{% block back %}{% endblock %}
 
 {% block content %}
 
 <section class="cards">
     <div class="card">
         <div class="stat-label">Balance</div>
-        <div class="stat-value">{{ balance|floatformat:2 }} zł</div>
+        <div class="stat-value">{{ totals.balance|floatformat:2 }} {{ currency }}</div>
     </div>
     <div class="card">
         <div class="stat-label">Income</div>
-        <div class="stat-value income">+ {{ income|floatformat:2 }} zł</div>
+        <div class="stat-value income">+ {{ totals.income|floatformat:2 }} {{ currency }}</div>
     </div>
     <div class="card">
         <div class="stat-label">Expenses</div>
-        <div class="stat-value expense">- {{ expense|floatformat:2 }} zł</div>
+        <div class="stat-value expense">- {{ totals.expense|floatformat:2 }} {{ currency }}</div>
     </div>
 </section>
+
+{% if missing_rates %}
+<p class="muted hint">Totals may be incomplete: no exchange rate for {{ missing_rates }} transaction{{ missing_rates|pluralize }}.</p>
+{% endif %}
 
 <section class="grid-2">
 
     <div class="card">
-        <div class="tabs">
-            <a class="tab" href="?period=30d">30 days</a>
-            <a class="tab active" href="?period=12m">12 months</a>
+        <div class="chart-head">
+            <div class="tabs">
+                <a class="tab {% if period.name == '30d' %}active{% endif %}" href="?period=30d">30 days</a>
+                <a class="tab {% if period.name == '12m' %}active{% endif %}" href="?period=12m">12 months</a>
+            </div>
+            <form method="GET" class="month-picker">
+                <input type="hidden" name="period" value="month">
+                <input type="month" name="month" aria-label="Month" placeholder="YYYY-MM" value="{{ period.month_value }}"
+                       class="{% if period.name == 'month' %}active{% endif %}">
+                <button class="btn btn-ghost" type="submit">Show</button>
+            </form>
         </div>
-        <svg class="chart" viewBox="0 0 400 180">
-            <line x1="30" y1="10" x2="30" y2="160" stroke="#26262f" stroke-width="1"/>
-            <line x1="30" y1="160" x2="390" y2="160" stroke="#26262f" stroke-width="1"/>
-            <polyline fill="none" stroke="#0070f3" stroke-width="3"
-                      points="30,130 100,100 170,50 240,90 310,30 380,60"/>
-            <circle cx="30" cy="130" r="4" fill="#0070f3"/>
-            <circle cx="100" cy="100" r="4" fill="#0070f3"/>
-            <circle cx="170" cy="50" r="4" fill="#0070f3"/>
-            <circle cx="240" cy="90" r="4" fill="#0070f3"/>
-            <circle cx="310" cy="30" r="4" fill="#0070f3"/>
-            <circle cx="380" cy="60" r="4" fill="#0070f3"/>
+
+        <p class="chart-summary">
+            <span>{{ period.title }}</span>
+            <span class="legend legend-income">Income + {{ period_totals.income|floatformat:2 }} {{ currency }}</span>
+            <span class="legend legend-expense">Expenses - {{ period_totals.expense|floatformat:2 }} {{ currency }}</span>
+        </p>
+
+        <svg class="chart" role="img" aria-label="Income and expenses, {{ period.title }}" viewBox="0 0 {{ svg.width }} {{ svg.height }}">
+            {% for g in svg.grid %}
+            <line x1="{{ svg.left }}" y1="{{ g.y }}" x2="{{ svg.right }}" y2="{{ g.y }}" class="chart-grid"/>
+            <text x="{{ svg.text_x }}" y="{{ g.y }}" class="chart-text" text-anchor="end" dominant-baseline="middle">{{ g.text }}</text>
+            {% endfor %}
+
+            {% for b in svg.bars %}
+            <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" class="bar-{{ b.kind }}">
+                <title>{{ b.title }}</title>
+            </rect>
+            {% endfor %}
+
+            {% for l in svg.labels %}
+            <text x="{{ l.x }}" y="{{ svg.label_y }}" class="chart-text" text-anchor="middle">{{ l.text }}</text>
+            {% endfor %}
         </svg>
     </div>
 
@@ -56,10 +81,17 @@
                 {{ form.title.errors }}
             </label>
 
-            <label class="field">Amount, zł
-                {{ form.amount }}
-                {{ form.amount.errors }}
-            </label>
+            <div class="row">
+                <label class="field">Amount
+                    {{ form.amount }}
+                    {{ form.amount.errors }}
+                </label>
+
+                <label class="field">Currency
+                    {{ form.currency }}
+                    {{ form.currency.errors }}
+                </label>
+            </div>
 
             <label class="field">Category
                 {{ form.category }}
@@ -78,33 +110,67 @@
 </section>
 
 <section class="card">
-    <h2>Recent transactions</h2>
-    {% if recent %}
-    <div class="table-wrap">
+    <div class="chart-head">
+        <h2>
+            {% if day %}Transactions on {{ day|date:"d.m.Y" }}{% else %}Recent transactions{% endif %}
+        </h2>
+        <form method="GET" class="month-picker">
+            <input type="hidden" name="period" value="{{ period.name }}">
+            {% if period.name == "month" %}
+            <input type="hidden" name="month" value="{{ period.month_value }}">
+            {% endif %}
+            <input type="date" name="day" aria-label="Day" value="{{ day|date:'Y-m-d' }}" class="{% if day %}active{% endif %}">
+            <button class="btn btn-ghost" type="submit">Show</button>
+            {% if day %}
+            <a class="btn btn-ghost" href="?period={{ period.name }}{% if period.name == 'month' %}&month={{ period.month_value }}{% endif %}">All</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if day %}
+    <p class="chart-summary">
+        <span class="income">+ {{ day_totals.income|floatformat:2 }} {{ currency }}</span>
+        <span class="expense">- {{ day_totals.expense|floatformat:2 }} {{ currency }}</span>
+    </p>
+    {% endif %}
+
+    {% if listed %}
+    <div class="table-wrap" data-collapse="5">
         <table>
+            <thead>
             <tr>
                 <th>Date</th>
                 <th>Title</th>
                 <th>Category</th>
                 <th class="amount">Amount</th>
             </tr>
-            {% for t in recent %}
+            </thead>
+            <tbody>
+            {% for t in listed %}
             <tr>
                 <td>{{ t.date|date:"d.m.Y" }}</td>
                 <td>{{ t.title }}</td>
                 <td>{{ t.get_category_display }}</td>
-                {% if t.is_income %}
-                <td class="amount income">+ {{ t.amount|floatformat:2 }} zł</td>
-                {% else %}
-                <td class="amount expense">- {{ t.amount|floatformat:2 }} zł</td>
-                {% endif %}
+                <td class="amount {{ t.kind }}">
+                    {% if t.is_income %}+{% else %}-{% endif %} {{ t.amount|floatformat:2 }} {{ t.currency_symbol }}
+                    {% if t.currency != main_currency and t.converted is not None %}
+                    <span class="converted">(≈ {{ t.converted|floatformat:2 }} {{ currency }})</span>
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
+            </tbody>
         </table>
+        <button class="btn btn-ghost btn-block collapse-toggle" type="button" data-collapse-toggle hidden></button>
     </div>
+    {% elif day %}
+    <p class="muted">No transactions on this day.</p>
     {% else %}
     <p class="muted">No transactions yet. Add your first one using the form above.</p>
     {% endif %}
 </section>
 
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'app1/js/collapse.js' %}"></script>
 {% endblock %}

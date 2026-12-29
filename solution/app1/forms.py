@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
-from .models import Transaction
+from .models import Profile, Transaction
 
 class SignUpForm(UserCreationForm):
     email = forms.EmailField(
@@ -40,9 +40,19 @@ class SignInForm(AuthenticationForm):
 class TransactionForm(forms.ModelForm):
     class Meta:
         model = Transaction
-        fields = ("kind", "title", "amount", "category", "date")
+        fields = ("kind", "title", "amount", "currency", "category", "date")
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "e.g. Groceries"}),
             "amount": forms.NumberInput(attrs={"placeholder": "0.00", "step": "0.01", "min": "0.01"}),
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ("nickname", "currency")
+        widgets = {
+            "nickname": forms.TextInput(attrs={"placeholder": "Optional"}),
+        }
+        labels = {"currency": "Main currency"}
