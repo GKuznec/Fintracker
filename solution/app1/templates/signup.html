@@ -1,47 +1,33 @@
-{% load static %}
+{% extends "auth_base.html" %}
 
-<!doctype html>
-<html lang="en-US">
-<head>
-    <meta charset="utf-8"/>
-    <title>Tracker</title>
-    <link rel="stylesheet" href="{% static 'app1/css/login.css' %}">
+{% block title %}Sign up · Finance tracker{% endblock %}
+{% block signup_active %}active{% endblock %}
 
-</head>
-<body>
+{% block content %}
+<form method="POST" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
 
-<div class="logpage">
-    <p>Tracker</p>
-    <div class="line-reg">
+    <label class="field">Email
+        {{ form.email }}
+        {{ form.email.errors }}
+    </label>
 
-        <p>Registration</p>
+    <label class="field">Password
+        {{ form.password1 }}
+        {{ form.password1.errors }}
+    </label>
+    <p class="auth-hint muted">At least 8 characters, not only numbers and not too common.</p>
 
-        <p><a href="{% url 'app1:signin' %}"> Sign in</a></p>
-    </div>
-    <form method="POST" action="">
+    <label class="field">Repeat password
+        {{ form.password2 }}
+        {{ form.password2.errors }}
+    </label>
 
-        {% csrf_token %}
-{% csrf_token %}
+    <button class="btn btn-block" type="submit">Create account</button>
+</form>
 
-    <p>Email</p>
-    {{ form.email }}
-    {{ form.email.errors }}
-
-    <p>Password</p>
-    {{ form.password1 }}
-    {{ form.password1.errors }}
-
-    <p>Repeat password</p>
-    {{ form.password2 }}
-    {{ form.password2.errors }}
-
-        <div class="logpage">
-            <button type="submit">Create account</button>
-        </div>
-
-
-    </form>
-
-</div>
-
-</body>
+<p class="auth-switch muted">
+    Already have an account? <a href="{% url 'app1:signin' %}">Sign in</a>
+</p>
+{% endblock %}

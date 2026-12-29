@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Finance tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'app1/css/style.css' %}">
+</head>
+<body class="auth-page">
+
+<main class="auth">
+    <div class="auth-logo">Finance tracker</div>
+    <p class="auth-subtitle muted">Track your income and expenses in one place</p>
+
+    <div class="card auth-card">
+        <nav class="auth-tabs">
+            <a href="{% url 'app1:signin' %}" class="{% block signin_active %}{% endblock %}">Sign in</a>
+            <a href="{% url 'app1:signup' %}" class="{% block signup_active %}{% endblock %}">Sign up</a>
+        </nav>
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+</body>
+</html>

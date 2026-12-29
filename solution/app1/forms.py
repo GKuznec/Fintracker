@@ -6,7 +6,11 @@ from .models import Currency, Profile, Transaction
 class SignUpForm(UserCreationForm):
     email = forms.EmailField(
         label="Email",
-        widget=forms.EmailInput(attrs={"placeholder": "example@gmail.com"}),
+        widget=forms.EmailInput(attrs={
+            "placeholder": "example@gmail.com",
+            "autocomplete": "email",
+            "autofocus": True,
+        }),
     )
 
     class Meta:
@@ -29,9 +33,18 @@ class SignUpForm(UserCreationForm):
 
 
 class SignInForm(AuthenticationForm):
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "Incorrect email or password.",
+    }
+
     username = forms.EmailField(
         label="Email",
-        widget=forms.EmailInput(attrs={"placeholder": "example@gmail.com"}),
+        widget=forms.EmailInput(attrs={
+            "placeholder": "example@gmail.com",
+            "autocomplete": "username",
+            "autofocus": True,
+        }),
     )
 
     def clean_username(self):

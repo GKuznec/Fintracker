@@ -1,44 +1,30 @@
-{% load static %}
+{% extends "auth_base.html" %}
 
-<!doctype html>
-<html lang="en-US">
-<head>
-    <meta charset="utf-8"/>
-    <title> tracker</title>
-    <link rel="stylesheet" href="{% static 'app1/css/login.css' %}">
+{% block title %}Sign in · Finance tracker{% endblock %}
+{% block signin_active %}active{% endblock %}
 
-</head>
-<body>
+{% block content %}
+<form method="POST" novalidate>
+    {% csrf_token %}
 
-<div class="logpage">
-    <p>Finance tracker</p>
-    <div class="line-reg">
+    {% if form.non_field_errors %}
+    <div class="alert alert-error">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
 
-        <p>Sign in</p>
-        <p><a href="{% url 'app1:signup' %}"> Sign up</a></p>
-    </div>
+    <label class="field">Email
+        {{ form.username }}
+        {{ form.username.errors }}
+    </label>
 
-    <form method="POST" action="">
+    <label class="field">Password
+        {{ form.password }}
+        {{ form.password.errors }}
+    </label>
 
-        {% csrf_token %}
+    <button class="btn btn-block" type="submit">Sign in</button>
+</form>
 
-    <p>Email</p>
-    {{ form.username }}
-    {{ form.username.errors }}
-
-    <p>Password</p>
-    {{ form.password }}
-    {{ form.password.errors }}
-
-    {{ form.non_field_errors }}
-
-        <div class="logpage">
-            <button type="submit">Sign in</button>
-        </div>
-
-
-    </form>
-
-</div>
-
-</body>
+<p class="auth-switch muted">
+    No account yet? <a href="{% url 'app1:signup' %}">Create one</a>
+</p>
+{% endblock %}

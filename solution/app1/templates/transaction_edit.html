@@ -3,13 +3,15 @@
 {% block title %}Edit transaction · Finance tracker{% endblock %}
 
 {% block content %}
-<section class="card">
+<section class="card card-narrow">
     <h2>Edit transaction</h2>
-    <form method="POST" class="narrow-form" novalidate>
+    <form method="POST" novalidate>
         {% csrf_token %}
         {% include "_transaction_fields.html" %}
-        <button class="btn" type="submit">Save</button>
-        <a class="btn btn-ghost" href="{% url 'app1:index' %}">Cancel</a>
+        <div class="form-actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn btn-ghost" href="{% url 'app1:index' %}">Cancel</a>
+        </div>
     </form>
 </section>
 {% endblock %}
