@@ -1,16 +1,21 @@
+import re
 from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 from .currency import add_converted_amounts
-from .forms import ProfileForm, SignInForm, SignUpForm, TransactionForm
+from .forms import ProfileForm, SignInForm, SignUpForm, TransactionFilterForm, TransactionForm
 from .models import Currency, Profile, Transaction
+
+DASHBOARD_LIMIT = 50
+PAGE_SIZE = 20
 
 
 def month_start(day):
@@ -158,7 +163,7 @@ def first_page(request):
     period = get_period(request)
     in_period = [t for t in transactions if period["start"] <= t.date <= period["end"]]
     day = get_day(request)
-    listed = [t for t in transactions if t.date == day] if day else transactions
+    listed = [t for t in transactions if t.date == day] if day else transactions[:DASHBOARD_LIMIT]
     context = {
         "form": form,
         "totals": get_totals(transactions),
@@ -172,6 +177,65 @@ def first_page(request):
         "missing_rates": sum(t.converted is None for t in transactions),
     }
     return render(request, "index.html", context)
+
+
+def filter_transactions(transactions, filters):
+    """Apply the filled-in filters from TransactionFilterForm.cleaned_data."""
+    for field in ("kind", "category", "currency"):
+        if filters.get(field):
+            transactions = transactions.filter(**{field: filters[field]})
+    if filters.get("date_from"):
+        transactions = transactions.filter(date__gte=filters["date_from"])
+    if filters.get("date_to"):
+        transactions = transactions.filter(date__lte=filters["date_to"])
+    if filters.get("q"):
+        # On SQLite, icontains ignores case only for ASCII letters; iregex handles all of them.
+        transactions = transactions.filter(title__iregex=re.escape(filters["q"]))
+    return transactions
+
+
+@never_cache
+@login_required
+def transaction_list(request):
+    form = TransactionFilterForm(request.GET)
+    form.is_valid()  # invalid filters show an error and are not applied
+    found = filter_transactions(request.user.transactions.all(), form.cleaned_data)
+    # pk makes the order unambiguous, so rows cannot repeat or vanish between pages.
+    page = Paginator(found.order_by("-date", "-created_at", "-pk"), PAGE_SIZE).get_page(request.GET.get("page"))
+
+    main_currency = Profile.for_user(request.user).currency
+    listed = list(page.object_list)
+    add_converted_amounts(listed, main_currency)
+    return render(request, "transactions.html", {
+        "form": form,
+        "page": page,
+        "listed": listed,
+        "main_currency": main_currency,
+    })
+
+
+@never_cache
+@login_required
+def transaction_edit(request, pk):
+    transaction = get_object_or_404(request.user.transactions, pk=pk)
+    form = TransactionForm(request.POST or None, instance=transaction)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Transaction updated")
+        return redirect("app1:index")
+    return render(request, "transaction_edit.html", {"form": form})
+
+
+@never_cache
+@login_required
+def transaction_delete(request, pk):
+    """GET shows the confirmation page, only POST deletes."""
+    transaction = get_object_or_404(request.user.transactions, pk=pk)
+    if request.method == "POST":
+        transaction.delete()
+        messages.success(request, "Transaction deleted")
+        return redirect("app1:index")
+    return render(request, "transaction_delete.html", {"transaction": transaction})
 
 
 def sign_in(request):

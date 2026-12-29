@@ -145,3 +145,15 @@ tr:last-child td { border-bottom: none; }
 .back-link:hover { color: var(--text); }
 .converted { color: var(--muted); font-weight: 400; }
 .row .field { min-width: 0; }
+
+.narrow-form { max-width: 360px; }
+.field input[type="date"] { color-scheme: dark; }
+.actions { text-align: right; }
+.actions .btn { display: inline-block; padding: 4px 10px; font-size: 13px; }
+.btn-danger { color: var(--expense); }
+.btn-delete { background: var(--expense); }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 16px; }
+.list-link { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+.list-link a:hover { color: var(--text); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

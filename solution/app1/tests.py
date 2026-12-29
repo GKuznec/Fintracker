@@ -1,5 +1,5 @@
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
 from unittest.mock import patch
@@ -38,6 +38,8 @@ class FakeNBP:
             for (c, day), rate in sorted(self.rates.items())
             if c == code and start <= day.isoformat() <= end
         ]
+        if (date.fromisoformat(end) - date.fromisoformat(start)).days + 1 > 93:
+            raise HTTPError(url, 400, "Bad Request - Limit exceeded", {}, None)
         if not rows:
             raise HTTPError(url, 404, "NotFound", {}, None)
         return BytesIO(json.dumps({"rates": rows}).encode())
@@ -91,11 +93,21 @@ class DashboardTests(AppTestCase):
                 response = self.client.get(self.index, {"period": "month", "month": month})
                 self.assertEqual(response.context["period"]["month_value"], current)
 
-    def test_list_contains_all_transactions(self):
+    def test_today_is_the_date_in_warsaw(self):
+        with patch("django.utils.timezone.now", return_value=datetime(2026, 1, 1, 23, 30, tzinfo=UTC)):
+            self.assertEqual(timezone.localdate(), date(2026, 1, 2))
+
+    def test_list_shows_latest_50_or_the_whole_day(self):
+        old = self.add("expense", "1", day=FRIDAY - timedelta(days=1))
         for _ in range(60):
-            self.add("expense", "1")
+            self.add("expense", "1", day=FRIDAY)
         response = self.client.get(self.index)
-        self.assertEqual(len(response.context["listed"]), 60)
+        self.assertEqual(len(response.context["listed"]), 50)
+        self.assertNotIn(old, response.context["listed"])
+        self.assertEqual(response.context["totals"]["expense"], Decimal("61"))
+        self.assertContains(response, 'href="/app1/transactions/"')
+        day = self.client.get(self.index, {"day": FRIDAY.isoformat()})
+        self.assertEqual(len(day.context["listed"]), 60)
         self.assertContains(response, 'data-collapse="5"', count=1)
 
     def test_form_currency_defaults_to_main_but_can_differ(self):
@@ -106,6 +118,139 @@ class DashboardTests(AppTestCase):
             "category": "other", "date": FRIDAY.isoformat(),
         })
         self.assertEqual(Transaction.objects.get().currency, "UAH")
+
+
+class EditDeleteTests(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        self.transaction = self.add("expense", "10", day=FRIDAY)
+        self.edit = reverse("app1:transaction_edit", args=[self.transaction.pk])
+        self.delete = reverse("app1:transaction_delete", args=[self.transaction.pk])
+        self.data = {
+            "kind": "income", "title": "New title", "amount": "25.50", "currency": "PLN",
+            "category": "salary", "date": SUNDAY.isoformat(),
+        }
+
+    def test_rows_have_buttons(self):
+        for url in (self.index, reverse("app1:transactions")):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, f'href="{self.edit}"')
+                self.assertContains(response, f'href="{self.delete}"')
+
+    def test_edit(self):
+        response = self.client.get(self.edit)
+        self.assertContains(response, 'value="10.00"')
+        self.assertContains(response, f'value="{FRIDAY.isoformat()}"')
+        response = self.client.post(self.edit, self.data, follow=True)
+        self.assertRedirects(response, self.index)
+        self.assertContains(response, "Transaction updated")
+        saved = Transaction.objects.get()
+        self.assertEqual(
+            (saved.pk, saved.user, saved.kind, saved.title, saved.amount, saved.category, saved.date),
+            (self.transaction.pk, self.user, "income", "New title", Decimal("25.50"), "salary", SUNDAY),
+        )
+
+    def test_invalid_edit_is_not_saved(self):
+        response = self.client.post(self.edit, {**self.data, "amount": "0"})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors["amount"])
+        self.assertEqual(Transaction.objects.get().title, "t")
+
+    def test_delete_needs_confirmation_by_post(self):
+        self.assertContains(self.client.get(self.delete), "Delete this transaction?")
+        self.assertTrue(Transaction.objects.exists())
+        response = self.client.post(self.delete, follow=True)
+        self.assertRedirects(response, self.index)
+        self.assertContains(response, "Transaction deleted")
+        self.assertFalse(Transaction.objects.exists())
+
+    def test_other_users_transaction_is_404(self):
+        self.client.force_login(User.objects.create_user("b@example.com", "b@example.com", "pass"))
+        for url in (self.edit, self.delete):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+                self.assertEqual(self.client.post(url, self.data).status_code, 404)
+        self.assertEqual(Transaction.objects.get().title, "t")
+
+    def test_login_is_required(self):
+        self.client.logout()
+        for url in (self.edit, self.delete, reverse("app1:transactions")):
+            with self.subTest(url=url):
+                self.assertRedirects(self.client.post(url, self.data), f"/app1/signin/?next={url}")
+        self.assertEqual(Transaction.objects.get().title, "t")
+
+
+class TransactionListTests(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        self.url = reverse("app1:transactions")
+
+    def create(self, title, user=None, **kwargs):
+        return Transaction.objects.create(user=user or self.user, title=title, amount=1, **kwargs)
+
+    def titles(self, **query):
+        return {t.title for t in self.client.get(self.url, query).context["listed"]}
+
+    def test_pagination_keeps_filters(self):
+        for n in range(45):
+            self.create(f"food {n}")
+        self.create("other")
+        seen = []
+        for page, size in ((1, 20), (2, 20), (3, 5)):
+            response = self.client.get(self.url, {"q": "food", "page": page})
+            self.assertEqual(len(response.context["listed"]), size)
+            seen += [t.pk for t in response.context["listed"]]
+        self.assertEqual(len(set(seen)), 45)
+        self.assertContains(response, 'href="?q=food&amp;page=2"')
+        self.assertEqual(self.client.get(self.url, {"page": "abc"}).context["page"].number, 1)
+        self.assertEqual(self.client.get(self.url, {"page": "99"}).context["page"].number, 3)
+
+    def test_filters(self):
+        self.create("pay", kind="income", category="salary", currency="PLN", date=FRIDAY)
+        self.create("trip", kind="expense", category="travel", currency="PLN", date=SUNDAY)
+        self.create("shop", kind="expense", category="products", currency="PLN", date=SUNDAY + timedelta(days=1))
+        Transaction.objects.filter(title="shop").update(currency="EUR")
+        for query, expected in (
+            ({}, {"pay", "trip", "shop"}),
+            ({"kind": "income"}, {"pay"}),
+            ({"category": "travel"}, {"trip"}),
+            ({"currency": "EUR"}, {"shop"}),
+            ({"date_from": SUNDAY.isoformat()}, {"trip", "shop"}),
+            ({"date_to": SUNDAY.isoformat()}, {"pay", "trip"}),
+            ({"date_from": SUNDAY.isoformat(), "date_to": SUNDAY.isoformat()}, {"trip"}),
+            ({"kind": "expense", "currency": "PLN"}, {"trip"}),
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(self.titles(**query), expected)
+
+    def test_search_ignores_case_and_takes_text_literally(self):
+        for title in ("Coffee", "Кава", "Żabka", "100% (a+b)"):
+            self.create(title)
+        for q, expected in (("coff", "Coffee"), ("кав", "Кава"), ("żab", "Żabka"), ("% (A+", "100% (a+b)")):
+            with self.subTest(q=q):
+                self.assertEqual(self.titles(q=q), {expected})
+        self.assertEqual(self.titles(q=".*"), set())
+
+    def test_invalid_filters_show_errors(self):
+        self.create("t")
+        for query in (
+            {"kind": "x"}, {"date_from": "abc"},
+            {"date_from": SUNDAY.isoformat(), "date_to": FRIDAY.isoformat()},
+        ):
+            with self.subTest(query=query):
+                response = self.client.get(self.url, query)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "errorlist")
+
+    def test_other_users_transactions_are_hidden(self):
+        self.create("secret", user=User.objects.create_user("b@example.com"))
+        self.assertEqual(self.titles(), set())
+
+    def test_amounts_are_converted(self):
+        self.nbp.rates = {("EUR", FRIDAY): "4.32"}
+        self.add("expense", "20", "EUR", FRIDAY)
+        self.assertContains(self.client.get(self.url), "(≈ 86.40 zł)")
 
 
 class ProfileTests(AppTestCase):
@@ -184,14 +329,18 @@ class CurrencyTests(AppTestCase):
         self.assertEqual(self.client.get(self.index).context["totals"]["income"], Decimal("40.00"))
         self.assertEqual(self.nbp.calls, [])
 
-    def test_many_dates_need_one_call_per_currency(self):
+    def test_many_dates_are_split_into_93_day_requests(self):
         days = [FRIDAY - timedelta(days=n) for n in range(300)]
-        self.nbp.rates = {("USD", d): "4.00" for d in days if d.weekday() < 5}
+        published = [FRIDAY - timedelta(days=n) for n in range(307)]
+        self.nbp.rates = {("USD", d): "4.00" for d in published if d.weekday() < 5}
         for day in days:
             self.add("income", "1", "USD", day)
         self.client.get(self.index)
         self.client.get(self.index)
-        self.assertEqual(len(self.nbp.calls), 1)
+        # 300 days need 4 requests of at most 93 days; the second page load uses stored rates.
+        self.assertEqual(len(self.nbp.calls), 4)
+        response = self.client.get(self.index)
+        self.assertEqual(response.context["missing_rates"], 0)
 
     def test_api_down_uses_latest_earlier_rate(self):
         self.nbp.error = URLError("down")

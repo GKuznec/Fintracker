@@ -1,0 +1,33 @@
+{{ form.non_field_errors }}
+
+<label class="field">Type
+    {{ form.kind }}
+    {{ form.kind.errors }}
+</label>
+
+<label class="field">Title
+    {{ form.title }}
+    {{ form.title.errors }}
+</label>
+
+<div class="row">
+    <label class="field">Amount
+        {{ form.amount }}
+        {{ form.amount.errors }}
+    </label>
+
+    <label class="field">Currency
+        {{ form.currency }}
+        {{ form.currency.errors }}
+    </label>
+</div>
+
+<label class="field">Category
+    {{ form.category }}
+    {{ form.category.errors }}
+</label>
+
+<label class="field">Date
+    {{ form.date }}
+    {{ form.date.errors }}
+</label>

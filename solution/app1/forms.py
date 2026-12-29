@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
-from .models import Profile, Transaction
+from .models import Currency, Profile, Transaction
 
 class SignUpForm(UserCreationForm):
     email = forms.EmailField(
@@ -46,6 +46,35 @@ class TransactionForm(forms.ModelForm):
             "amount": forms.NumberInput(attrs={"placeholder": "0.00", "step": "0.01", "min": "0.01"}),
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
+
+
+class TransactionFilterForm(forms.Form):
+    q = forms.CharField(
+        label="Title", required=False, max_length=200,
+        widget=forms.TextInput(attrs={"placeholder": "Search by title"}),
+    )
+    kind = forms.ChoiceField(
+        label="Type", required=False, choices=[("", "All"), *Transaction.Kind.choices],
+    )
+    category = forms.ChoiceField(
+        label="Category", required=False, choices=[("", "All"), *Transaction.Category.choices],
+    )
+    currency = forms.ChoiceField(
+        label="Currency", required=False, choices=[("", "All"), *Currency.choices],
+    )
+    date_from = forms.DateField(
+        label="From", required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    date_to = forms.DateField(
+        label="To", required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+
+    def clean(self):
+        data = super().clean()
+        start, end = data.get("date_from"), data.get("date_to")
+        if start and end and start > end:
+            self.add_error("date_to", "The end date must not be before the start date")
+        return data
 
 
 class ProfileForm(forms.ModelForm):

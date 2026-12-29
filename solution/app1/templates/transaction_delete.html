@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Delete transaction · Finance tracker{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Delete this transaction?</h2>
+    <p>
+        {{ transaction.date|date:"d.m.Y" }} · {{ transaction.title }} ·
+        <span class="{{ transaction.kind }}">{% if transaction.is_income %}+{% else %}-{% endif %} {{ transaction.amount|floatformat:2 }} {{ transaction.currency_symbol }}</span>
+    </p>
+    <p class="muted">This cannot be undone.</p>
+    <form method="POST">
+        {% csrf_token %}
+        <button class="btn btn-delete" type="submit">Delete</button>
+        <a class="btn btn-ghost" href="{% url 'app1:index' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

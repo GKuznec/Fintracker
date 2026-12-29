@@ -13,7 +13,7 @@ document.querySelectorAll("[data-collapse]").forEach((box) => {
         rows.forEach((row, index) => {
             row.hidden = !expanded && index >= limit;
         });
-        button.textContent = expanded ? "Show less" : `Show all (${rows.length})`;
+        button.textContent = expanded ? "Show less" : `Show more (${rows.length - limit})`;
     };
 
     button.hidden = false;

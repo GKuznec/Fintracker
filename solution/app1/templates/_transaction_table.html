@@ -1,0 +1,30 @@
+<table>
+    <thead>
+    <tr>
+        <th>Date</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th class="amount">Amount</th>
+        <th><span class="visually-hidden">Actions</span></th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for t in listed %}
+    <tr>
+        <td>{{ t.date|date:"d.m.Y" }}</td>
+        <td>{{ t.title }}</td>
+        <td>{{ t.get_category_display }}</td>
+        <td class="amount {{ t.kind }}">
+            {% if t.is_income %}+{% else %}-{% endif %} {{ t.amount|floatformat:2 }} {{ t.currency_symbol }}
+            {% if t.currency != main_currency and t.converted is not None %}
+            <span class="converted">(≈ {{ t.converted|floatformat:2 }} {{ currency }})</span>
+            {% endif %}
+        </td>
+        <td class="actions">
+            <a class="btn btn-ghost" href="{% url 'app1:transaction_edit' t.pk %}" aria-label="Edit {{ t.title }}">Edit</a>
+            <a class="btn btn-ghost btn-danger" href="{% url 'app1:transaction_delete' t.pk %}" aria-label="Delete {{ t.title }}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>

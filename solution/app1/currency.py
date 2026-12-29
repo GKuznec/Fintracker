@@ -18,7 +18,7 @@ from .models import Currency, ExchangeRate
 API_URL = "https://api.nbp.pl/api/exchangerates/rates/A/{code}/{start}/{end}/?format=json"
 TIMEOUT = 5
 MAX_STEP_BACK = 7
-MAX_RANGE = 367
+MAX_RANGE = 93
 FIRST_DATE = date(2002, 1, 2)
 API_DOWN_KEY = "nbp-api-down"
 API_DOWN_PAUSE = 60

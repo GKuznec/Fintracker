@@ -69,39 +69,7 @@
         <h2>Add transaction</h2>
         <form method="POST" action="{% url 'app1:index' %}" novalidate>
             {% csrf_token %}
-            {{ form.non_field_errors }}
-
-            <label class="field">Type
-                {{ form.kind }}
-                {{ form.kind.errors }}
-            </label>
-
-            <label class="field">Title
-                {{ form.title }}
-                {{ form.title.errors }}
-            </label>
-
-            <div class="row">
-                <label class="field">Amount
-                    {{ form.amount }}
-                    {{ form.amount.errors }}
-                </label>
-
-                <label class="field">Currency
-                    {{ form.currency }}
-                    {{ form.currency.errors }}
-                </label>
-            </div>
-
-            <label class="field">Category
-                {{ form.category }}
-                {{ form.category.errors }}
-            </label>
-
-            <label class="field">Date
-                {{ form.date }}
-                {{ form.date.errors }}
-            </label>
+            {% include "_transaction_fields.html" %}
 
             <button class="btn btn-block" type="submit">Add</button>
         </form>
@@ -136,31 +104,7 @@
 
     {% if listed %}
     <div class="table-wrap" data-collapse="5">
-        <table>
-            <thead>
-            <tr>
-                <th>Date</th>
-                <th>Title</th>
-                <th>Category</th>
-                <th class="amount">Amount</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for t in listed %}
-            <tr>
-                <td>{{ t.date|date:"d.m.Y" }}</td>
-                <td>{{ t.title }}</td>
-                <td>{{ t.get_category_display }}</td>
-                <td class="amount {{ t.kind }}">
-                    {% if t.is_income %}+{% else %}-{% endif %} {{ t.amount|floatformat:2 }} {{ t.currency_symbol }}
-                    {% if t.currency != main_currency and t.converted is not None %}
-                    <span class="converted">(≈ {{ t.converted|floatformat:2 }} {{ currency }})</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        {% include "_transaction_table.html" %}
         <button class="btn btn-ghost btn-block collapse-toggle" type="button" data-collapse-toggle hidden></button>
     </div>
     {% elif day %}
@@ -168,6 +112,7 @@
     {% else %}
     <p class="muted">No transactions yet. Add your first one using the form above.</p>
     {% endif %}
+    <p class="list-link"><a href="{% url 'app1:transactions' %}">All transactions →</a></p>
 </section>
 
 {% endblock %}
