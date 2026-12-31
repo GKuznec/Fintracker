@@ -13,3 +13,7 @@ staticfiles/
 .idea/
 .vscode/
 .DS_Store
+
+# Videos
+*.mov
+*.mp4
