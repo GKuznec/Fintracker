@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from app1.models import Currency, Profile, Transaction
 
-DEMO_EMAIL = "demo@demo.com"
+DEMO_EMAIL = "demo@example.com"
 DEMO_PASSWORD = "demo12345"
 
 Kind = Transaction.Kind
