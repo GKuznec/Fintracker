@@ -4,6 +4,10 @@ A personal finance tracker built with Django. Track income and expenses in sever
 
 
 
+https://github.com/user-attachments/assets/1c2f654a-ac86-4cba-86b7-222826973c8e
+
+
+
 ## Features
 
 - **Dashboard** — balance, income and expenses, a chart for the last 30 days, 12 months or any chosen month
