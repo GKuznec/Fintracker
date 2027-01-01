@@ -1,7 +1,14 @@
 # Finance Tracker
 
-A personal finance tracker built with Django. Track income and expenses in several currencies — totals and charts are converted into your main currency using official exchange rates from the National Bank of Poland.
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB)
+![Backend](https://img.shields.io/badge/Backend-Django%206.1-092E20)
+![Database](https://img.shields.io/badge/Database-SQLite-003B57)
+![Frontend](https://img.shields.io/badge/Frontend-HTML%20%2B%20CSS%20%2B%20JS-E34F26)
+![Charts](https://img.shields.io/badge/Charts-SVG-FF9800)
+![API](https://img.shields.io/badge/API-NBP%20exchange%20rates-1E88E5)
+![Testing](https://img.shields.io/badge/Testing-Django%20TestCase-2E7D32)
 
+Finance Tracker is a Django web application for tracking personal income and expenses in several currencies — totals and charts are converted into your main currency at the exchange rate for each transaction's date.
 
 
 https://github.com/user-attachments/assets/1c2f654a-ac86-4cba-86b7-222826973c8e
@@ -40,7 +47,15 @@ https://github.com/user-attachments/assets/1c2f654a-ac86-4cba-86b7-222826973c8e
 
 ## Tech stack
 
-Python 3.12+, Django 6.1, SQLite, HTML, CSS, a little vanilla JavaScript, NBP Web API
+- **Backend:** Python, Django (models, forms, views, authentication, management commands)
+- **Database:** SQLite, Django ORM (aggregation with `Sum`, `Q` filters, `TruncMonth`)
+- **Frontend:** Django templates, HTML, CSS (custom dark theme, responsive layout), a little vanilla JavaScript
+- **Charts:** server-side SVG — coordinates calculated in Python, no chart libraries
+- **External API:** NBP Web API (exchange rates) via Python's standard library `urllib`
+- **Testing:** Django test framework, external API mocked with `unittest.mock`
+- **Config:** environment variables with `python-dotenv`
+- **Tools:** Git, GitHub, PyCharm
+
 
 ## Run locally
 
@@ -81,3 +96,7 @@ python manage.py test app1
 - Mocking an external API in tests
 - Drawing a chart as SVG on the server by calculating coordinates myself
 - Keeping secrets out of the code with environment variables
+
+## Data source
+
+Exchange rates are provided by the public [NBP Web API](https://api.nbp.pl/en.html). This project is not affiliated with or endorsed by Narodowy Bank Polski.
